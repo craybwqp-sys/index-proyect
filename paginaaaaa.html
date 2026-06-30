@@ -1,0 +1,570 @@
+HTML
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Juridico Integral - SECAP</title>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --sidebar-color: #0f172a;
+            --bg-color: #f1f5f9;
+            --card-color: #ffffff;
+            --text-main: #334155;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Menú Lateral */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 30px;
+            color: #38bdf8;
+            padding: 0 10px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar li {
+            padding: 15px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .sidebar li:hover, .sidebar li.active {
+            background-color: #1e293b;
+            border-left: 5px solid var(--accent-blue);
+        }
+
+        /* Contenedor Principal */
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        header {
+            background-color: var(--card-color);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+
+        /* Vistas Ocultas por defecto */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Grid del Dashboard (Estadísticas) */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-color);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 4px solid var(--accent-blue);
+        }
+
+        .stat-card.clients { border-top-color: #a855f7; }
+        .stat-card.expedientes { border-top-color: #eab308; }
+        .stat-card.docs { border-top-color: #6366f1; }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .stat-card p {
+            margin: 10px 0 0 0;
+            font-size: 32px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        /* Formularios y Tablas */
+        .panel-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 992px) {
+            .panel-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-color);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .search-container {
+            margin-bottom: 15px;
+        }
+
+        .search-container input {
+            border: 2px solid var(--accent-blue);
+            background-repeat: no-repeat;
+            padding-left: 12px;
+        }
+
+        button {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        button:hover { background-color: #1d4ed8; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .btn-action-del {
+            background-color: var(--accent-red);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            width: auto;
+        }
+        .btn-action-del:hover { background-color: #b91c1c; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>?&nbsp;Despacho Fazio & Asociados</h2>
+        <ul>
+            <li id="menu-inicio" class="active" onclick="switchView('inicio')">?? Inicio</li>
+            <li id="menu-usuarios" onclick="switchView('usuarios')">?? Usuarios</li>
+            <li id="menu-clientes" onclick="switchView('clientes')">?? Clientes</li>
+            <li id="menu-expedientes" onclick="switchView('expedientes')">?? Expedientes</li>
+            <li id="menu-documentos" onclick="switchView('documentos')">?? Documentos</li>
+            <li id="menu-agenda" onclick="switchView('agenda')">?? Agenda y Alertas</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1 id="page-title">Panel de Control General</h1>
+        </header>
+
+        <div id="section-inicio" class="view-section active">
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>Abogados / Usuarios</h3>
+                    <p id="count-usuarios">0</p>
+                </div>
+                <div class="stat-card clients">
+                    <h3>Clientes Registrados</h3>
+                    <p id="count-clientes">0</p>
+                </div>
+                <div class="stat-card expedientes">
+                    <h3>Expedientes Judiciales</h3>
+                    <p id="count-expedientes">0</p>
+                </div>
+                <div class="stat-card docs">
+                    <h3>Documentos Cargados</h3>
+                    <p id="count-docs">0</p>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Bienvenido al Sistema de Gestión</h3>
+                <p>Utiliza el menú lateral para navegar entre los módulos e ingresar, buscar o eliminar información de los repositorios de datos de tus expedientes.</p>
+            </div>
+        </div>
+
+        <div id="section-usuarios" class="view-section">
+            <div class="panel-grid">
+                <div class="card">
+                    <h3>Agregar Usuario</h3>
+                    <form id="form-usuarios" onsubmit="addData(event, 'usuarios')">
+                        <div class="form-group"><label>ID Usuario:</label><input type="number" id="user-id" required></div>
+                        <div class="form-group"><label>Cédula:</label><input type="text" id="user-cedula" required></div>
+                        <div class="form-group"><label>Nombre:</label><input type="text" id="user-name" required></div>
+                        <div class="form-group"><label>Apellido:</label><input type="text" id="user-lastname" required></div>
+                        <div class="form-group"><label>Cargo:</label><input type="text" id="user-cargo" required></div>
+                        <button type="submit">Registrar Usuario</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Buscar y Administrar Usuarios</h3>
+                    <div class="search-container">
+                        <input type="text" id="search-usuarios" placeholder="Buscar por nombre o cargo..." oninput="filterData('usuarios')">
+                    </div>
+                    <table id="table-usuarios">
+                        <thead><tr><th>ID</th><th>Cédula</th><th>Nombre</th><th>Cargo</th><th>Acciones</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-clientes" class="view-section">
+            <div class="panel-grid">
+                <div class="card">
+                    <h3>Agregar Cliente</h3>
+                    <form id="form-clientes" onsubmit="addData(event, 'clientes')">
+                        <div class="form-group"><label>ID Cliente:</label><input type="number" id="client-id" required></div>
+                        <div class="form-group"><label>Identificación:</label><input type="text" id="client-ident" required></div>
+                        <div class="form-group"><label>Nombre:</label><input type="text" id="client-name" required></div>
+                        <div class="form-group"><label>Apellido:</label><input type="text" id="client-lastname" required></div>
+                        <button type="submit">Registrar Cliente</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Buscar y Administrar Clientes</h3>
+                    <div class="search-container">
+                        <input type="text" id="search-clientes" placeholder="Buscar por apellido o identificación..." oninput="filterData('clientes')">
+                    </div>
+                    <table id="table-clientes">
+                        <thead><tr><th>ID</th><th>Identificación</th><th>Cliente</th><th>Acciones</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-expedientes" class="view-section">
+            <div class="panel-grid">
+                <div class="card">
+                    <h3>Agregar Expediente</h3>
+                    <form id="form-expedientes" onsubmit="addData(event, 'expedientes')">
+                        <div class="form-group"><label>ID Expediente:</label><input type="number" id="exp-id" required></div>
+                        <div class="form-group"><label>Número de Proceso:</label><input type="text" id="exp-proceso" required></div>
+                        <div class="form-group"><label>ID Cliente (FK):</label><input type="number" id="exp-client" required></div>
+                        <div class="form-group"><label>ID Abogado (FK):</label><input type="number" id="exp-user" required></div>
+                        <div class="form-group"><label>Juzgado:</label><input type="text" id="exp-juzgado" required></div>
+                        <div class="form-group"><label>Materia:</label><input type="text" id="exp-materia" required></div>
+                        <button type="submit">Registrar Expediente</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>?? Buscar por Número de Proceso</h3>
+                    <div class="search-container">
+                        <input type="text" id="search-expedientes" placeholder="Escribe el número de proceso judicial..." oninput="filterData('expedientes')">
+                    </div>
+                    <table id="table-expedientes">
+                        <thead><tr><th>ID</th><th>Número Proceso</th><th>Cliente FK</th><th>Abogado FK</th><th>Materia</th><th>Acciones</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-documentos" class="view-section">
+            <div class="panel-grid">
+                <div class="card">
+                    <h3>Registrar Documentos</h3>
+                    <form id="form-documentos" onsubmit="addData(event, 'documentos')">
+                        <div class="form-group"><label>ID Documento:</label><input type="number" id="doc-id" required></div>
+                        <div class="form-group"><label>ID Expediente Asociado (FK):</label><input type="number" id="doc-exp" required></div>
+                        <div class="form-group"><label>Tipo de Documento:</label><input type="text" id="doc-tipo" placeholder="Ej. Demanda, Providencia" required></div>
+                        <div class="form-group"><label>Nombre del Archivo:</label><input type="text" id="doc-file" placeholder="archivo.pdf" required></div>
+                        <button type="submit">Cargar Documento</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Buscar Documentos</h3>
+                    <div class="search-container">
+                        <input type="text" id="search-documentos" placeholder="Buscar por tipo o nombre..." oninput="filterData('documentos')">
+                    </div>
+                    <table id="table-documentos">
+                        <thead><tr><th>ID</th><th>Expediente FK</th><th>Tipo</th><th>Nombre Archivo</th><th>Acciones</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-agenda" class="view-section">
+            <div class="panel-grid">
+                <div class="card">
+                    <h3>Registrar Audiencias y Términos</h3>
+                    <form id="form-agenda" onsubmit="addData(event, 'agenda')">
+                        <div class="form-group"><label>ID Evento:</label><input type="number" id="age-id" required></div>
+                        <div class="form-group"><label>ID Expediente (FK):</label><input type="number" id="age-exp" required></div>
+                        <div class="form-group"><label>Tipo de Evento:</label><select id="age-tipo"><option value="Audiencia">Audiencia</option><option value="Vencimiento">Vencimiento de Término</option></select></div>
+                        <div class="form-group"><label>Descripción:</label><textarea id="age-desc" required></textarea></div>
+                        <div class="form-group"><label>Fecha y Hora:</label><input type="datetime-local" id="age-fecha" required></div>
+                        <button type="submit">Agendar Evento</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Alertas y Audiencias Programadas</h3>
+                    <table id="table-agenda">
+                        <thead><tr><th>ID Evento</th><th>Expediente</th><th>Tipo</th><th>Descripción</th><th>Fecha/Hora</th><th>Acciones</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Arreglos de Datos extraídos de tus pestañas de Excel
+        let baseDatos = {
+            usuarios: [
+                { id: 1, cedula: "0604544521", nombre: "Kateryn", apellido: "Changoluiza", cargo: "Abogada" },
+                { id: 2, cedula: "0601478658", nombre: "Carlos", apellido: "Andrade", cargo: "Abogado asociado" },
+                { id: 3, cedula: "0604789652", nombre: "Ana", apellido: "Martínez", cargo: "Asistente legal" },
+                { id: 4, cedula: "0601479658", nombre: "Luisa", apellido: "Ortega", cargo: "Secretaria" }
+            ],
+            clientes: [
+                { id: 10, identificacion: "1723456789", nombre: "Juan Carlos", apellido: "Pérez" },
+                { id: 20, identificacion: "1504445552", nombre: "María Elena", apellido: "Espinoza" }
+            ],
+            expedientes: [
+                { id: 100, proceso: "06201-2026-001", cliente: 10, usuario: 2, juzgado: "Unidad Civil", materia: "Civil" },
+                { id: 200, proceso: "06302-2026-005", cliente: 20, usuario: 1, juzgado: "Unidad Laboral", materia: "Laboral" }
+            ],
+            documentos: [
+                { id: 501, expediente: 100, tipo: "Demanda", archivo: "demanda_inicial.pdf" },
+                { id: 502, expediente: 100, tipo: "Providencia", archivo: "primera_providencia.pdf" },
+                { id: 503, expediente: 200, tipo: "Contrato", archivo: "contrato_laboral.pdf" }
+            ],
+            agenda: [
+                { id: 901, expediente: 100, tipo: "Audiencia", desc: "Audiencia Preliminar", fecha: "2026-07-15 10:00" },
+                { id: 902, expediente: 200, tipo: "Vencimiento", desc: "Término para contestar demanda", fecha: "2026-07-08 16:00" }
+            ]
+        };
+
+        // Cambiar entre pestañas/vistas del menú lateral
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.sidebar li').forEach(li => li.classList.remove('active'));
+            
+            document.getElementById('section-' + viewName).classList.add('active');
+            document.getElementById('menu-' + viewName).classList.add('active');
+            
+            // Títulos limpios sin códigos raros
+            const titulos = { 
+                inicio: "Panel de Control General", 
+                usuarios: "Gestión de Usuarios y Personal", 
+                clientes: "Módulo de Clientes", 
+                expedientes: "Administración de Expedientes", 
+                documentos: "Repositorio Digital de Documentos", 
+                agenda: "Planificación Jurídica y Alertas" 
+            };
+            document.getElementById('page-title').textContent = titulos[viewName];
+            
+            renderAll();
+        }
+
+        // Calcular estadísticas de Inicio y dibujar tablas
+        function renderAll() {
+            // Actualizar contadores dinámicamente
+            document.getElementById('count-usuarios').textContent = baseDatos.usuarios.length;
+            document.getElementById('count-clientes').textContent = baseDatos.clientes.length;
+            document.getElementById('count-expedientes').textContent = baseDatos.expedientes.length;
+            document.getElementById('count-docs').textContent = baseDatos.documentos.length;
+
+            // Renderizado de tablas limpias
+            renderTable('usuarios', baseDatos.usuarios, item => {
+                return `<td>${item.id}</td><td>${item.cedula}</td><td>${item.nombre} ${item.apellido}</td><td>${item.cargo}</td>`;
+            });
+            renderTable('clientes', baseDatos.clientes, item => {
+                return `<td>${item.id}</td><td>${item.identificacion}</td><td>${item.nombre} ${item.apellido}</td>`;
+            });
+            renderTable('expedientes', baseDatos.expedientes, item => {
+                return `<td>${item.id}</td><td><strong>${item.proceso}</strong></td><td>ID: ${item.cliente}</td><td>ID: ${item.usuario}</td><td>${item.materia}</td>`;
+            });
+            renderTable('documentos', baseDatos.documentos, item => {
+                return `<td>${item.id}</td><td>Exp: ${item.expediente}</td><td>${item.tipo}</td><td>${item.archivo}</td>`;
+            });
+            renderTable('agenda', baseDatos.agenda, item => {
+                return `<td>${item.id}</td><td>Exp: ${item.expediente}</td><td><strong>${item.tipo}</strong></td><td>${item.desc}</td><td>${item.fecha}</td>`;
+            });
+        }
+
+        function renderTable(key, dataArray, rowDataFn) {
+            const tbody = document.querySelector(`#table-${key} tbody`);
+            if(!tbody) return;
+            tbody.innerHTML = "";
+            
+            dataArray.forEach(item => {
+                const tr = document.createElement('tr');
+                // Insertar los datos de las columnas de forma segura
+                tr.innerHTML = rowDataFn(item);
+                
+                // Columna del botón eliminar
+                const tdActions = document.createElement('td');
+                const btnDel = document.createElement('button');
+                btnDel.className = 'btn-action-del';
+                btnDel.textContent = 'Eliminar';
+                btnDel.onclick = function() { deleteData(key, item.id); };
+                
+                tdActions.appendChild(btnDel);
+                tr.appendChild(tdActions);
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Cargar nuevos datos desde los formularios (CREATE)
+        function addData(event, key) {
+            event.preventDefault();
+            
+            if(key === 'usuarios') {
+                const id = parseInt(document.getElementById('user-id').value);
+                if(baseDatos.usuarios.some(x => x.id === id)) return alert("El ID ya existe.");
+                baseDatos.usuarios.push({ id, cedula: document.getElementById('user-cedula').value, nombre: document.getElementById('user-name').value, apellido: document.getElementById('user-lastname').value, cargo: document.getElementById('user-cargo').value });
+            } else if(key === 'clientes') {
+                const id = parseInt(document.getElementById('client-id').value);
+                if(baseDatos.clientes.some(x => x.id === id)) return alert("El ID ya existe.");
+                baseDatos.clientes.push({ id, identificacion: document.getElementById('client-ident').value, nombre: document.getElementById('client-name').value, apellido: document.getElementById('client-lastname').value });
+            } else if(key === 'expedientes') {
+                const id = parseInt(document.getElementById('exp-id').value);
+                if(baseDatos.expedientes.some(x => x.id === id)) return alert("El ID de expediente ya existe.");
+                baseDatos.expedientes.push({ id, proceso: document.getElementById('exp-proceso').value, cliente: parseInt(document.getElementById('exp-client').value), usuario: parseInt(document.getElementById('exp-user').value), juzgado: document.getElementById('exp-juzgado').value, materia: document.getElementById('exp-materia').value });
+            } else if(key === 'documentos') {
+                const id = parseInt(document.getElementById('doc-id').value);
+                if(baseDatos.documentos.some(x => x.id === id)) return alert("El ID ya existe.");
+                baseDatos.documentos.push({ id, expediente: parseInt(document.getElementById('doc-exp').value), tipo: document.getElementById('doc-tipo').value, archivo: document.getElementById('doc-file').value });
+            } else if(key === 'agenda') {
+                const id = parseInt(document.getElementById('age-id').value);
+                if(baseDatos.agenda.some(x => x.id === id)) return alert("El ID ya existe.");
+                baseDatos.agenda.push({ id, expediente: parseInt(document.getElementById('age-exp').value), tipo: document.getElementById('age-tipo').value, desc: document.getElementById('age-desc').value, fecha: document.getElementById('age-fecha').value.replace('T', ' ') });
+            }
+
+            document.getElementById(`form-${key}`).reset();
+            renderAll();
+        }
+
+        // Filtros y Buscadores Dinámicos (READ con criterios)
+        function filterData(key) {
+            const query = document.getElementById(`search-${key}`).value.toLowerCase();
+            
+            if(key === 'expedientes') {
+                const filtrados = baseDatos.expedientes.filter(x => x.proceso.toLowerCase().includes(query));
+                renderTable('expedientes', filtrados, item => `<td>${item.id}</td><td><strong>${item.proceso}</strong></td><td>ID: ${item.cliente}</td><td>ID: ${item.usuario}</td><td>${item.materia}</td>`);
+            } else if(key === 'usuarios') {
+                const filtrados = baseDatos.usuarios.filter(x => x.nombre.toLowerCase().includes(query) || x.cargo.toLowerCase().includes(query));
+                renderTable('usuarios', filtrados, item => `<td>${item.id}</td><td>${item.cedula}</td><td>${item.nombre} ${item.apellido}</td><td>${item.cargo}</td>`);
+            } else if(key === 'clientes') {
+                const filtrados = baseDatos.clientes.filter(x => x.apellido.toLowerCase().includes(query) || x.identificacion.includes(query));
+                renderTable('clientes', filtrados, item => `<td>${item.id}</td><td>${item.identificacion}</td><td>${item.nombre} ${item.apellido}</td>`);
+            } else if(key === 'documentos') {
+                const filtrados = baseDatos.documentos.filter(x => x.tipo.toLowerCase().includes(query) || x.archivo.toLowerCase().includes(query));
+                renderTable('documentos', filtrados, item => `<td>${item.id}</td><td>Exp: ${item.expediente}</td><td>${item.tipo}</td><td>${item.archivo}</td>`);
+            }
+        }
+
+        // Operación de Eliminación (DELETE)
+        function deleteData(key, id) {
+            if(confirm("¿Está seguro de eliminar este registro de forma permanente?")) {
+                baseDatos[key] = baseDatos[key].filter(item => item.id !== id);
+                renderAll();
+            }
+        }
+
+        // Carga Inicial del Sistema
+        window.onload = function() {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
